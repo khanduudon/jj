@@ -1,0 +1,60 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Railway Nixpacks configuration for Xento Creator Bot
+# Builds a Python 3.11 image with Chromium pre-installed for Playwright.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# System packages from nixpkgs required by Chromium (used by Playwright).
+# These cover the libs that `playwright install-deps` would normally apt-install.
+[phases.setup]
+nixPkgs = [
+  "python311",
+  "python311Packages.pip",
+  "chromium",
+  "nss",
+  "nspr",
+  "atk",
+  "cups",
+  "dbus",
+  "expat",
+  "fontconfig",
+  "freetype",
+  "glib",
+  "libdrm",
+  "libxkbcommon",
+  "mesa",
+  "pango",
+  "systemd",
+  "xorg.libX11",
+  "xorg.libXcomposite",
+  "xorg.libXdamage",
+  "xorg.libXext",
+  "xorg.libXfixes",
+  "xorg.libXrandr",
+  "xorg.libxcb",
+  "alsa-lib"
+]
+
+# Install Python dependencies from requirements.txt
+[phases.install]
+dependsOn = ["setup"]
+cmds = [
+  "pip install --upgrade pip",
+  "pip install -r requirements.txt"
+]
+
+# Install Playwright's bundled Chromium browser (libs already provided by nixpkgs above)
+[phases.build]
+dependsOn = ["install"]
+cmds = [
+  "python3 -m playwright install chromium"
+]
+
+# Runtime env vars
+[variables]
+PYTHONUNBUFFERED = "1"
+PYTHONDONTWRITEBYTECODE = "1"
+PLAYWRIGHT_BROWSERS_PATH = "/root/.cache/ms-playwright"
+
+# Start the Telegram bot in long-polling mode (worker, no HTTP server)
+[start]
+cmd = "python3 bot.py"

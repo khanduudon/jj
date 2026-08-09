@@ -1,0 +1,11 @@
+{
+  "name": "xento-creator-bot",
+  "version": "1.0.0",
+  "description": "Xento.org Account Creator Telegram Bot - Railway deployment",
+  "private": true,
+  "scripts": {
+    "start": "python3 bot.py"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
